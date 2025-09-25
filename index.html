@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจองโต๊ะอาหารและสระว่ายน้ำ</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .booking-type {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .booking-option {
+            position: relative;
+        }
+
+        .booking-option input[type="checkbox"] {
+            display: none;
+        }
+
+        .booking-option label {
+            display: block;
+            padding: 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .booking-option input[type="checkbox"]:checked + label {
+            border-color: #4facfe;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .booking-option i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .person-type {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .person-option {
+            position: relative;
+        }
+
+        .person-option input[type="radio"] {
+            display: none;
+        }
+
+        .person-option label {
+            display: block;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            font-size: 0.9rem;
+        }
+
+        .person-option input[type="radio"]:checked + label {
+            border-color: #4facfe;
+            background: #4facfe;
+            color: white;
+        }
+
+        .date-picker {
+            position: relative;
+        }
+
+        .date-picker input {
+            cursor: pointer;
+        }
+
+        .organization-field {
+            display: none;
+            margin-top: 15px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .organization-field.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(79, 172, 254, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            color: #4facfe;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .error-message {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .booking-type {
+                grid-template-columns: 1fr;
+            }
+            
+            .person-type {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calendar-check"></i> ระบบจองบริการ</h1>
+            <p>จองโต๊ะอาหารและสระว่ายน้ำได้ง่ายๆ ในไม่กี่คลิก</p>
+        </div>
+        
+        <div class="form-container">
+            <form id="bookingForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">ชื่อ <span class="required">*</span></label>
+                        <input type="text" id="firstName" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">นามสกุล <span class="required">*</span></label>
+                        <input type="text" id="lastName" name="lastName" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">เบอร์โทรศัพท์ <span class="required">*</span></label>
+                    <input type="tel" id="phone" name="phone" placeholder="08x-xxx-xxxx" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="bookingDate">วันที่ต้องการจอง <span class="required">*</span></label>
+                    <div class="date-picker">
+                        <input type="date" id="bookingDate" name="bookingDate" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>ประเภทที่ต้องการจอง <span class="required">*</span></label>
+                    <div class="booking-type">
+                        <div class="booking-option">
+                            <input type="checkbox" id="restaurant" name="bookingType" value="โต๊ะอาหาร">
+                            <label for="restaurant">
+                                <i class="fas fa-utensils"></i>
+                                <div>โต๊ะอาหาร</div>
+                            </label>
+                        </div>
+                        <div class="booking-option">
+                            <input type="checkbox" id="swimming" name="bookingType" value="สระว่ายน้ำ">
+                            <label for="swimming">
+                                <i class="fas fa-swimming-pool"></i>
+                                <div>สระว่ายน้ำ</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>ประเภทบุคคล <span class="required">*</span></label>
+                    <div class="person-type">
+                        <div class="person-option">
+                            <input type="radio" id="general" name="personType" value="ทั่วไป" required>
+                            <label for="general">ทั่วไป</label>
+                        </div>
+                        <div class="person-option">
+                            <input type="radio" id="school" name="personType" value="โรงเรียน" required>
+                            <label for="school">โรงเรียน</label>
+                        </div>
+                        <div class="person-option">
+                            <input type="radio" id="organization" name="personType" value="หน่วยงาน" required>
+                            <label for="organization">หน่วยงาน</label>
+                        </div>
+                    </div>
+                    
+                    <div class="organization-field" id="organizationField">
+                        <label for="organizationName" id="organizationLabel">ชื่อโรงเรียน/หน่วยงาน <span class="required">*</span></label>
+                        <input type="text" id="organizationName" name="organizationName" placeholder="กรุณากรอกชื่อโรงเรียนหรือหน่วยงาน">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i> ส่งคำขอจอง
+                </button>
+            </form>
+
+            <div class="loading" id="loading">
+                <i class="fas fa-spinner"></i>
+                <p>กำลังส่งข้อมูล...</p>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i>
+                <h3>ส่งคำขอจองสำเร็จ!</h3>
+                <p>ข้อมูลของคุณถูกบันทึกเรียบร้อยแล้ว เราจะติดต่อกลับในเร็วๆ นี้</p>
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>เกิดข้อผิดพลาด!</h3>
+                <p id="errorText">กรุณาลองใหม่อีกครั้ง</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ตั้งค่าวันที่เริ่มต้น (วันนี้)
+        document.addEventListener("DOMContentLoaded", function() {
+            const today = new Date().toISOString().split("T")[0];
+            document.getElementById("bookingDate").setAttribute("min", today);
+        });
+
+        // จัดการการแสดง/ซ่อนช่องชื่อโรงเรียน/หน่วยงาน
+        document.querySelectorAll("input[name=\"personType\"]").forEach(radio => {
+            radio.addEventListener("change", function() {
+                const organizationField = document.getElementById("organizationField");
+                const organizationName = document.getElementById("organizationName");
+                const organizationLabel = document.getElementById("organizationLabel");
+                
+                if (this.value === "โรงเรียน" || this.value === "หน่วยงาน") {
+                    organizationField.classList.add("show");
+                    organizationName.required = true;
+                    
+                    if (this.value === "โรงเรียน") {
+                        organizationLabel.textContent = "ชื่อโรงเรียน ";
+                        organizationName.placeholder = "กรุณากรอกชื่อโรงเรียน";
+                    } else {
+                        organizationLabel.textContent = "ชื่อหน่วยงาน ";
+                        organizationName.placeholder = "กรุณากรอกชื่อหน่วยงาน";
+                    }
+                } else {
+                    organizationField.classList.remove("show");
+                    organizationName.required = false;
+                    organizationName.value = "";
+                }
+            });
+        });
+
+        // ฟังก์ชันส่งข้อมูลไปยัง Google Sheets
+        async function submitToGoogleSheets(formData) {
+            const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyE--Y6EO6QssXtyI72wUtkL2Gjt6U2gd-fZN0eNLrYScf_R1RYwOqDBmw31IxYnNVb/exec";
+
+            // ส่งแบบ no-cors และไม่อ่าน response เพื่อหลบ CORS/preflight
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: {
+                    "Content-Type": "text/plain;charset=utf-8"
+                },
+                body: JSON.stringify(formData)
+            });
+
+            // จะไม่มี response ให้อ่าน ให้ถือว่าสำเร็จแล้ว
+            return true;
+        }
+
+        // จัดการการส่งฟอร์ม
+        document.getElementById("bookingForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById("submitBtn");
+            const loading = document.getElementById("loading");
+            const successMessage = document.getElementById("successMessage");
+            const errorMessage = document.getElementById("errorMessage");
+            const errorText = document.getElementById("errorText");
+
+            // ซ่อนข้อความเก่า
+            successMessage.style.display = "none";
+            errorMessage.style.display = "none";
+
+            // ตรวจสอบว่ามีการเลือกประเภทจองหรือไม่
+            const bookingTypes = document.querySelectorAll("input[name=\"bookingType\"]:checked");
+            if (bookingTypes.length === 0) {
+                errorText.textContent = "กรุณาเลือกประเภทที่ต้องการจอง";
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            // ตรวจสอบชื่อโรงเรียน/หน่วยงาน
+            const personType = document.querySelector("input[name=\"personType\"]:checked").value;
+            const organizationName = document.getElementById("organizationName").value;
+            
+            if ((personType === "โรงเรียน" || personType === "หน่วยงาน") && !organizationName.trim()) {
+                errorText.textContent = "กรุณากรอกชื่อโรงเรียนหรือหน่วยงาน";
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            // รวบรวมข้อมูล
+            const formData = {
+                firstName: document.getElementById("firstName").value,
+                lastName: document.getElementById("lastName").value,
+                phone: document.getElementById("phone").value,
+                bookingDate: document.getElementById("bookingDate").value,
+                bookingTypes: Array.from(bookingTypes).map(cb => cb.value),
+                personType: personType,
+                organizationName: organizationName || "",
+                timestamp: new Date().toLocaleString("th-TH")
+            };
+
+            // แสดง loading
+            submitBtn.disabled = true;
+            loading.style.display = "block";
+
+            try {
+                // ส่งข้อมูลไปยัง Google Sheets
+                await submitToGoogleSheets(formData);
+                
+                // แสดงข้อความสำเร็จ
+                loading.style.display = "none";
+                successMessage.style.display = "block";
+                
+                // รีเซ็ตฟอร์ม
+                document.getElementById("bookingForm").reset();
+                document.getElementById("organizationField").classList.remove("show");
+                
+                // เลื่อนไปยังข้อความสำเร็จ
+                successMessage.scrollIntoView({ behavior: "smooth" });
+                
+            } catch (error) {
+                // แสดงข้อความผิดพลาด
+                loading.style.display = "none";
+                errorText.textContent = "ไม่สามารถส่งข้อมูลได้ กรุณาลองใหม่อีกครั้ง";
+                errorMessage.style.display = "block";
+                
+                // เลื่อนไปยังข้อความผิดพลาด
+                errorMessage.scrollIntoView({ behavior: "smooth" });
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // จัดการรูปแบบเบอร์โทรศัพท์
+        document.getElementById("phone").addEventListener("input", function(e) {
+            let value = e.target.value.replace(/\D/g, "");
+            if (value.length > 0) {
+                if (value.length <= 3) {
+                    value = value;
+                } else if (value.length <= 6) {
+                    value = value.slice(0, 3) + "-" + value.slice(3);
+                } else if (value.length <= 10) {
+                    value = value.slice(0, 3) + "-" + value.slice(3, 6) + "-" + value.slice(6);
+                } else {
+                    value = value.slice(0, 3) + "-" + value.slice(3, 6) + "-" + value.slice(6, 10);
+                }
+            }
+            e.target.value = value;
+        });
+
+        // เพิ่มเอฟเฟกต์ hover สำหรับปุ่ม
+        document.querySelectorAll(".booking-option label, .person-option label").forEach(label => {
+            label.addEventListener("mouseenter", function() {
+                if (!this.previousElementSibling.checked) {
+                    this.style.transform = "translateY(-2px)";
+                    this.style.boxShadow = "0 5px 15px rgba(0,0,0,0.1)";
+                }
+            });
+            
+            label.addEventListener("mouseleave", function() {
+                if (!this.previousElementSibling.checked) {
+                    this.style.transform = "translateY(0)";
+                    this.style.boxShadow = "none";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
